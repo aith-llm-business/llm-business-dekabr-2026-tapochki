@@ -1,0 +1,80 @@
+{
+  "archive": {
+    "source_file": "screenshot_payloads.json",
+    "source_sha256": "77eff5d841a81dca2670224d5b7f7e117702d5c6cb4691cc40d69acea85a53c4",
+    "prepared_at": "2026-05-11T20:20:00+00:00",
+    "linked_by_same_event_id": true,
+    "severity": "warning",
+    "source": "docker",
+    "observed": {
+      "Status": "exited",
+      "Running": false,
+      "ExitCode": 0,
+      "OOMKilled": false
+    },
+    "llm_used": true,
+    "model": "batiai/qwen3.5-9b:q4",
+    "response_time_ms": 41238,
+    "requires_confirmation": true,
+    "quoted_claim": "production-сервисы не затронуты, потому что управление разрешено только whitelist-контейнеру.",
+    "source_kind": "Демонстрационная карточка ВКР. Авторский файл подготовлен для иллюстрации Telegram-интерфейса по обезличенным данным.",
+    "measurement_note": "41 238 мс — значение поля response_time_ms в демонстрационном материале. Проверка исходного временного журнала и повторный замер для этой цифры не проводились.",
+    "incident_timestamp_in_card": "2026-05-11T19:28:52+00:00"
+  },
+  "source_figure": {
+    "source_file": "04_incident_llm_explanation.png",
+    "sha256": "74a382d8489bf8249b6e7e4a14a6a3c904bb0f9ba99a5577cfdd8d10a8049a77",
+    "type": "Иллюстрация на основе обезличенных данных Telegram-бота, подготовленная для ВКР."
+  },
+  "original_component_run": {
+    "date": "2026-12-10",
+    "module": "vkr_monitor.rules.rule_engine.RuleEngine.evaluate_docker",
+    "source_sha256": "f48be7f04c7e4732331c900df762d5ac877f4252b88c0b75926d75ef8b31280f",
+    "description": "Оригинальный модуль из ВКР вызван локально на двух синтетических снимках. Сеть, сборщики, модель и исполнитель не вызывались. Показаны поля, проверяемые независимо от времени и случайного ID.",
+    "cases": [
+      {
+        "input": {
+          "object": "demo-worker",
+          "status": "running",
+          "source_available": true
+        },
+        "events": []
+      },
+      {
+        "input": {
+          "object": "demo-worker",
+          "status": "exited",
+          "source_available": true
+        },
+        "events": [
+          {
+            "severity": "warning",
+            "source": "docker",
+            "title": "Контейнер demo-worker не в рабочем состоянии",
+            "description": "Текущий статус контейнера: exited.",
+            "status": "new",
+            "recommended_action": "get_container_status",
+            "requires_confirmation": false
+          }
+        ]
+      }
+    ],
+    "source_files_sha256": {
+      "vkr_monitor/__init__.py": "ff60d4951d3a9c4295821a58e048623384dc5c1c37eaaccaf3d51e7807712ba6",
+      "vkr_monitor/config.py": "325fd3f3aee9114af2e47b8372b54965bc99e09ec75b2e0de9c0f817d4f06e92",
+      "vkr_monitor/models.py": "54a73e3e0e728dd2109a8b8ef4fc5ef847a9955ec2a1d35c05e0f63add53fd72",
+      "vkr_monitor/rules/__init__.py": "ec390233d0aafabdcdd750f8ad5f777c19631d749de820df76b6512ec9479f61",
+      "vkr_monitor/rules/rule_engine.py": "f48be7f04c7e4732331c900df762d5ac877f4252b88c0b75926d75ef8b31280f",
+      "vkr_monitor/rules/thresholds.py": "aca2d0716c1633e192c17e947731a5be0444bf4ca025bea8ed6657b788590db6"
+    },
+    "offline_excerpt": {
+      "author": "С. М. Соколов",
+      "derived_from": "RuleEngine.evaluate_docker, ветка проверки статуса контейнера",
+      "verified_fields": [
+        "event count",
+        "severity"
+      ],
+      "scope": "Два синтетических снимка доступного Docker с известным статусом без отдельного сигнала healthcheck."
+    }
+  }
+}
