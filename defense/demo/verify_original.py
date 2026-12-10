@@ -2,13 +2,14 @@
 
 import argparse
 import hashlib
+from importlib import import_module
 import json
 from pathlib import Path
 import sys
 
 
 def levels_from_status(status):
-    # С. М. Соколов, ВКР, RuleEngine.evaluate_docker. Из ветки статуса взяты
+    # С. М. Соколов, RuleEngine.evaluate_docker. Из ветки статуса взяты
     # условие создания события и выражение для severity. Остальные ветки и поля
     # события в эту автономную проверку двух снимков не входят.
     status = status.lower()
@@ -18,8 +19,8 @@ def levels_from_status(status):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Офлайн-проверка правила ВКР на двух учебных снимках Docker.")
-    parser.add_argument("project", type=Path, nargs="?", help="Дополнительно сверить целые события с локальным оригиналом ВКР")
+    parser = argparse.ArgumentParser(description="Офлайн-проверка правила на двух учебных снимках Docker.")
+    parser.add_argument("project", type=Path, nargs="?", help="Дополнительно сверить целые события с локальным исходным проектом")
     args = parser.parse_args()
     recorded = json.loads(Path(__file__).with_name("evidence.json").read_text(encoding="utf-8"))["original_component_run"]
     for case in recorded["cases"]:
@@ -33,24 +34,29 @@ def main():
         return
 
     src = args.project.resolve() / "src"
+    packages = [entry.parent.parent for entry in src.glob("*/rules/rule_engine.py")
+                if hashlib.sha256(entry.read_bytes()).hexdigest() == recorded["source_sha256"]]
+    if len(packages) != 1:
+        parser.exit(1, "Остановлено: нужен один пакет с проверенной версией модуля правил.\n")
+    package = packages[0]
     for filename, expected_hash in recorded["source_files_sha256"].items():
-        path = src / filename
+        path = package / filename
         if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected_hash:
             parser.exit(1, f"Остановлено: исходный файл отсутствует или версия отличается: {filename}\n")
 
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(src))
-    from vkr_monitor.config import AppConfig
-    from vkr_monitor.models import ContainerInfo, DockerSnapshot
-    from vkr_monitor.rules.rule_engine import RuleEngine
+    config = import_module(f"{package.name}.config")
+    models = import_module(f"{package.name}.models")
+    rules = import_module(f"{package.name}.rules.rule_engine")
 
-    engine = RuleEngine(AppConfig())
+    engine = rules.RuleEngine(config.AppConfig())
     fields = ("severity", "source", "title", "description", "status", "recommended_action", "requires_confirmation")
     for case in recorded["cases"]:
         data = case["input"]
         state = data["status"]
-        container = ContainerInfo(id="fixture-01", name=data["object"], image="demo-image", status=state, state=state)
-        events = engine.evaluate_docker(DockerSnapshot(available=data["source_available"], containers=[container]))
+        container = models.ContainerInfo(id="fixture-01", name=data["object"], image="demo-image", status=state, state=state)
+        events = engine.evaluate_docker(models.DockerSnapshot(available=data["source_available"], containers=[container]))
         actual = [{key: getattr(event, key) for key in fields} for event in events]
         if actual != case["events"]:
             parser.exit(1, f"{state}: результат отличается от записи.\n")
