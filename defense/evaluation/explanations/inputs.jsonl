@@ -1,0 +1,6 @@
+{"id": "D2", "kind": "disk", "observation": {"age_min": 2, "used_pct": 63, "inode_pct": 95}, "decision": "review"}
+{"id": "D4", "kind": "disk", "observation": {"age_min": 2, "used_pct": 82, "inode_pct": null}, "decision": "unknown"}
+{"id": "S1", "kind": "systemd", "observation": {"age_min": 1, "state": "inactive", "expected": "active", "probe": "missing"}, "decision": "review"}
+{"id": "S3", "kind": "systemd", "observation": {"age_min": 1, "state": "inactive", "expected": "inactive", "probe": "missing"}, "decision": "normal"}
+{"id": "C4", "kind": "docker", "observation": {"age_min": 1, "status": "running", "role": "service", "exit_code": null, "oom_killed": false, "health": "healthy"}, "decision": "normal"}
+{"id": "C5", "kind": "docker", "observation": {"age_min": 1, "status": "exited", "role": "unknown", "exit_code": 0, "oom_killed": false, "health": "missing"}, "decision": "unknown"}

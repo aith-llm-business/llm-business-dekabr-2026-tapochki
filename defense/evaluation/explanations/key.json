@@ -1,0 +1,32 @@
+[
+  {
+    "id": "C4",
+    "A": "template",
+    "B": "model"
+  },
+  {
+    "id": "D2",
+    "A": "template",
+    "B": "model"
+  },
+  {
+    "id": "D4",
+    "A": "model",
+    "B": "template"
+  },
+  {
+    "id": "S1",
+    "A": "model",
+    "B": "template"
+  },
+  {
+    "id": "S3",
+    "A": "model",
+    "B": "template"
+  },
+  {
+    "id": "C5",
+    "A": "template",
+    "B": "model"
+  }
+]

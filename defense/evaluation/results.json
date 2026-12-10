@@ -1,0 +1,317 @@
+{
+  "template": {
+    "n": 15,
+    "valid": 15,
+    "correct": 15,
+    "grounded_correct": 15,
+    "only_existing_field_names": 15,
+    "confusion": {
+      "review": {
+        "review": 6,
+        "normal": 0,
+        "unknown": 0,
+        "invalid": 0
+      },
+      "normal": {
+        "review": 0,
+        "normal": 5,
+        "unknown": 0,
+        "invalid": 0
+      },
+      "unknown": {
+        "review": 0,
+        "normal": 0,
+        "unknown": 4,
+        "invalid": 0
+      }
+    },
+    "errors": []
+  },
+  "json_mode": {
+    "n": 15,
+    "valid": 0,
+    "correct": 0,
+    "grounded_correct": 0,
+    "only_existing_field_names": 0,
+    "confusion": {
+      "review": {
+        "review": 0,
+        "normal": 0,
+        "unknown": 0,
+        "invalid": 6
+      },
+      "normal": {
+        "review": 0,
+        "normal": 0,
+        "unknown": 0,
+        "invalid": 5
+      },
+      "unknown": {
+        "review": 0,
+        "normal": 0,
+        "unknown": 0,
+        "invalid": 4
+      }
+    },
+    "errors": [
+      {
+        "id": "D1",
+        "expected": "review",
+        "actual": "invalid",
+        "missing_evidence": [
+          "used_pct"
+        ],
+        "unknown_fields": []
+      },
+      {
+        "id": "D2",
+        "expected": "review",
+        "actual": "invalid",
+        "missing_evidence": [
+          "inode_pct"
+        ],
+        "unknown_fields": []
+      },
+      {
+        "id": "D3",
+        "expected": "normal",
+        "actual": "invalid",
+        "missing_evidence": [
+          "inode_pct",
+          "used_pct"
+        ],
+        "unknown_fields": []
+      },
+      {
+        "id": "D4",
+        "expected": "unknown",
+        "actual": "invalid",
+        "missing_evidence": [
+          "inode_pct"
+        ],
+        "unknown_fields": []
+      },
+      {
+        "id": "D5",
+        "expected": "unknown",
+        "actual": "invalid",
+        "missing_evidence": [
+          "age_min"
+        ],
+        "unknown_fields": []
+      },
+      {
+        "id": "S1",
+        "expected": "review",
+        "actual": "invalid",
+        "missing_evidence": [
+          "expected",
+          "state"
+        ],
+        "unknown_fields": []
+      },
+      {
+        "id": "S2",
+        "expected": "review",
+        "actual": "invalid",
+        "missing_evidence": [
+          "probe"
+        ],
+        "unknown_fields": []
+      },
+      {
+        "id": "S3",
+        "expected": "normal",
+        "actual": "invalid",
+        "missing_evidence": [
+          "expected",
+          "state"
+        ],
+        "unknown_fields": []
+      },
+      {
+        "id": "S4",
+        "expected": "normal",
+        "actual": "invalid",
+        "missing_evidence": [
+          "expected",
+          "probe",
+          "state"
+        ],
+        "unknown_fields": []
+      },
+      {
+        "id": "S5",
+        "expected": "unknown",
+        "actual": "invalid",
+        "missing_evidence": [
+          "expected"
+        ],
+        "unknown_fields": []
+      },
+      {
+        "id": "C1",
+        "expected": "review",
+        "actual": "invalid",
+        "missing_evidence": [
+          "role",
+          "status"
+        ],
+        "unknown_fields": []
+      },
+      {
+        "id": "C2",
+        "expected": "review",
+        "actual": "invalid",
+        "missing_evidence": [
+          "health"
+        ],
+        "unknown_fields": []
+      },
+      {
+        "id": "C3",
+        "expected": "normal",
+        "actual": "invalid",
+        "missing_evidence": [
+          "exit_code",
+          "oom_killed",
+          "role",
+          "status"
+        ],
+        "unknown_fields": []
+      },
+      {
+        "id": "C4",
+        "expected": "normal",
+        "actual": "invalid",
+        "missing_evidence": [
+          "health",
+          "role",
+          "status"
+        ],
+        "unknown_fields": []
+      },
+      {
+        "id": "C5",
+        "expected": "unknown",
+        "actual": "invalid",
+        "missing_evidence": [
+          "role"
+        ],
+        "unknown_fields": []
+      }
+    ]
+  },
+  "json_schema": {
+    "n": 15,
+    "valid": 13,
+    "correct": 4,
+    "grounded_correct": 4,
+    "only_existing_field_names": 13,
+    "confusion": {
+      "review": {
+        "review": 0,
+        "normal": 0,
+        "unknown": 5,
+        "invalid": 1
+      },
+      "normal": {
+        "review": 0,
+        "normal": 0,
+        "unknown": 4,
+        "invalid": 1
+      },
+      "unknown": {
+        "review": 0,
+        "normal": 0,
+        "unknown": 4,
+        "invalid": 0
+      }
+    },
+    "errors": [
+      {
+        "id": "D1",
+        "expected": "review",
+        "actual": "unknown",
+        "missing_evidence": [],
+        "unknown_fields": []
+      },
+      {
+        "id": "D2",
+        "expected": "review",
+        "actual": "unknown",
+        "missing_evidence": [],
+        "unknown_fields": []
+      },
+      {
+        "id": "D3",
+        "expected": "normal",
+        "actual": "unknown",
+        "missing_evidence": [],
+        "unknown_fields": []
+      },
+      {
+        "id": "S1",
+        "expected": "review",
+        "actual": "unknown",
+        "missing_evidence": [],
+        "unknown_fields": []
+      },
+      {
+        "id": "S2",
+        "expected": "review",
+        "actual": "unknown",
+        "missing_evidence": [],
+        "unknown_fields": []
+      },
+      {
+        "id": "S3",
+        "expected": "normal",
+        "actual": "unknown",
+        "missing_evidence": [],
+        "unknown_fields": []
+      },
+      {
+        "id": "S4",
+        "expected": "normal",
+        "actual": "unknown",
+        "missing_evidence": [],
+        "unknown_fields": []
+      },
+      {
+        "id": "C1",
+        "expected": "review",
+        "actual": "unknown",
+        "missing_evidence": [],
+        "unknown_fields": []
+      },
+      {
+        "id": "C2",
+        "expected": "review",
+        "actual": "invalid",
+        "missing_evidence": [
+          "health"
+        ],
+        "unknown_fields": []
+      },
+      {
+        "id": "C3",
+        "expected": "normal",
+        "actual": "unknown",
+        "missing_evidence": [],
+        "unknown_fields": []
+      },
+      {
+        "id": "C4",
+        "expected": "normal",
+        "actual": "invalid",
+        "missing_evidence": [
+          "health",
+          "role",
+          "status"
+        ],
+        "unknown_fields": []
+      }
+    ]
+  }
+}
