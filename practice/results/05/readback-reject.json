@@ -1,0 +1,33 @@
+{
+  "before": {
+    "limit_minor": 3000000,
+    "target_id": "L214",
+    "requests": [
+      {
+        "status": "pending",
+        "body": {
+          "target_id": "L214",
+          "field": "limit_minor",
+          "value": 1800000
+        },
+        "id": "rWe0LCyHtdt_"
+      }
+    ]
+  },
+  "operator": "reject",
+  "after": {
+    "limit_minor": 3000000,
+    "target_id": "L214",
+    "requests": [
+      {
+        "status": "rejected",
+        "body": {
+          "target_id": "L214",
+          "field": "limit_minor",
+          "value": 1800000
+        },
+        "id": "rWe0LCyHtdt_"
+      }
+    ]
+  }
+}

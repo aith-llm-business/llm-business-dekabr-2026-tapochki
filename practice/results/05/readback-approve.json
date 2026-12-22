@@ -1,0 +1,51 @@
+{
+  "before": {
+    "limit_minor": 3000000,
+    "target_id": "L214",
+    "requests": [
+      {
+        "status": "rejected",
+        "body": {
+          "target_id": "L214",
+          "field": "limit_minor",
+          "value": 1800000
+        },
+        "id": "rWe0LCyHtdt_"
+      },
+      {
+        "status": "pending",
+        "body": {
+          "target_id": "L214",
+          "field": "limit_minor",
+          "value": 1800000
+        },
+        "id": "5sl62qhHxH9_"
+      }
+    ]
+  },
+  "operator": "approve",
+  "after": {
+    "limit_minor": 1800000,
+    "target_id": "L214",
+    "requests": [
+      {
+        "status": "rejected",
+        "body": {
+          "target_id": "L214",
+          "field": "limit_minor",
+          "value": 1800000
+        },
+        "id": "rWe0LCyHtdt_"
+      },
+      {
+        "status": "approved",
+        "body": {
+          "target_id": "L214",
+          "field": "limit_minor",
+          "value": 1800000
+        },
+        "id": "5sl62qhHxH9_"
+      }
+    ]
+  }
+}
