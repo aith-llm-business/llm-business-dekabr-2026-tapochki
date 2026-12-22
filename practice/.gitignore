@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.cache/
+.DS_Store
+.idea/
+.vscode/
+tmp/
+dist/
+horizon.json
+!results/04/horizon.json

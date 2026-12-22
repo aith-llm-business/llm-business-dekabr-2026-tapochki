@@ -1,0 +1,91 @@
+:root {
+  color-scheme: light;
+  --course-paper: #fcfaf5;
+  --course-surface: #fffefa;
+  --course-ink: #1c2829;
+  --course-muted: #52635f;
+  --course-line: #cfd5c9;
+  --course-green: #245c46;
+  --course-accent: #b6412b;
+  --course-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+
+.course-frame {
+  width: min(1192px, calc(100% - 104px));
+  margin-inline: auto;
+}
+
+.course-header, .course-footer {
+  color: var(--course-ink);
+  background: var(--course-paper);
+  font: 400 16px/1.5 var(--course-font);
+}
+.course-header { border-bottom: 1px solid var(--course-line); }
+.course-footer { margin-top: auto; border-top: 1px solid var(--course-line); }
+.course-bar {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.course-brand, .course-back {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  min-height: 44px;
+  color: var(--course-ink);
+  text-decoration: none;
+}
+.course-brand {
+  gap: 10px;
+  font: 720 19px/1.2 var(--course-font);
+  letter-spacing: -.045em;
+}
+.course-mark {
+  display: inline-flex;
+  width: 29px;
+  height: 29px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 8px;
+  background: var(--course-ink);
+}
+.course-mark i { width: 4px; height: 11px; background: #ff9772; transform: skew(-17deg); }
+.course-mark i:nth-child(2) { height: 16px; }
+.course-back {
+  gap: .45em;
+  justify-content: center;
+  padding: 8px 14px;
+  border: 1px solid var(--course-line);
+  border-radius: 7px;
+  background: var(--course-surface);
+  font: 650 14px/1.25 var(--course-font);
+  white-space: nowrap;
+}
+a.course-back:hover, a.course-brand:hover { color: var(--course-green); }
+a.course-back:hover { background: #edf2e8; border-color: #9bae9f; }
+.course-header a:focus-visible, .course-footer a:focus-visible {
+  outline: 3px solid #995221;
+  outline-offset: 3px;
+}
+.course-footer .course-bar { min-height: 72px; color: var(--course-muted); font-size: 13px; }
+h1.course-title {
+  color: var(--course-ink);
+  font: 740 clamp(42px, 5.5vw, 76px)/1.07 var(--course-font);
+  letter-spacing: -.06em;
+}
+
+@media (max-width: 900px) {
+  .course-frame { width: calc(100% - 56px); }
+}
+@media (max-width: 700px) {
+  .course-frame { width: calc(100% - 36px); }
+  .course-bar, .course-footer .course-bar { min-height: 62px; }
+}
+@media print {
+  .course-back, .course-footer { display: none; }
+  .course-frame { width: 100%; }
+}
