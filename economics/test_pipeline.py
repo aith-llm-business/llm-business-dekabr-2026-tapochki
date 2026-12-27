@@ -116,7 +116,7 @@ class PipelineTests(unittest.TestCase):
 class PriceTests(unittest.TestCase):
     def test_cache_is_part_of_input_and_not_billed_twice(self):
         # 60 обычных, 40 кэшированных, 20 выходных.
-        self.assertEqual(token_price(OPEN, 100, 20, 40), Decimal("0.00000306"))
+        self.assertEqual(token_price(OPEN, 100, 20, 40, "Groq"), Decimal("0.00002100"))
         self.assertIsNone(token_price(MICRO, 100, 20, 40))
         with self.assertRaises(ValueError):
             token_price(OPEN, 100, 20, 101)

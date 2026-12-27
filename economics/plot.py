@@ -21,12 +21,11 @@ def draw(path, rates, fixed, marginal, capacity, load):
     ink, muted, grid = "#112A40", "#475D70", "#DFE7EC"
     local = "#A33749"
     styles = [("#1567C2", "-"), ("#07826F", "--"), ("#B46200", "-."), ("#774CAB", ":")]
-    fig = Figure(figsize=(12, 8), facecolor="white")
+    fig = Figure(figsize=(12, 8.6), facecolor="white")
     FigureCanvasAgg(fig)
-    full = fig.add_axes((0.095, 0.495, 0.83, 0.297))
-    zoom = fig.add_axes((0.095, 0.163, 0.83, 0.227), sharex=full)
+    full = fig.add_axes((0.105, 0.54, 0.82, 0.26))
+    zoom = fig.add_axes((0.105, 0.153, 0.82, 0.222))
     end = max(load, capacity)
-    x = (0, end)
     server_cost = fixed + marginal * capacity
     fig.text(0.055, 0.928, "Месячные расходы на разбор инцидентов", size=22,
              weight="bold", color=ink)
@@ -36,16 +35,17 @@ def draw(path, rates, fixed, marginal, capacity, load):
         ax.grid(axis="y", color=grid, linewidth=0.9)
         ax.set_axisbelow(True)
         ax.set_ylabel("USD в месяц", size=12, color=muted, labelpad=10)
-        ax.set_xlim(0, end * 1.035)
+        xmax = end if ax is full else max(1, load)
+        ax.set_xlim(0, xmax * (1.035 if ax is full else 1.29))
         ax.yaxis.set_major_locator(MaxNLocator(nbins=5, steps=[1, 2, 5, 10]))
-        for pos in (load, capacity):
+        for pos in ((load, capacity) if ax is full else (load,)):
             ax.axvline(pos, color="#8193A0", linewidth=1.2, linestyle=(0, (3, 3)))
         for i, (name, rate) in enumerate(rates.items()):
             color, style = styles[i % len(styles)]
-            ax.plot(x, (0, rate * end), color=color, ls=style, lw=2.7,
+            ax.plot((0, xmax), (0, rate * xmax), color=color, ls=style, lw=2.7,
                     label=f"{name} · API", marker="o", markevery=[1], ms=5)
         ax.plot(0, 0, "o", ms=6, color=ink, clip_on=False, zorder=5)
-        ceiling = max(rates.values()) * end
+        ceiling = max(rates.values()) * xmax
         if ax is full:
             ceiling = max(ceiling, server_cost)
         ax.set_ylim(0, 1.13 * ceiling if ceiling else 1)
@@ -53,17 +53,20 @@ def draw(path, rates, fixed, marginal, capacity, load):
         ax.yaxis.set_major_formatter(FuncFormatter(lambda y, _, d=digits: number(y, d)))
     full.plot((0, capacity), (fixed, server_cost), color=local, lw=2.9,
               marker="o", markevery=[1], ms=7, label="GPT-OSS-20B · свой сервер")
-    if max(rates.values()) * end < fixed * 0.6 and load < end * 0.08:
-        # При большом разбросе бюджет пилота на линиях API визуально близок к нулю.
-        cheapest = min(rates, key=rates.get)
-        pilot = rates[cheapest] * load
-        own = fixed + marginal * load
-        full.text(0.055, 0.60, "Бюджет пилота за месяц\n"
-                  f"{cheapest} по API  ·  {number(pilot, 4)} USD     "
-                  f"Свой сервер  ·  {number(own, 2)} USD",
-                  transform=full.transAxes, ha="left", va="center",
-                  bbox=dict(facecolor="white", edgecolor="none", pad=5),
-                  fontsize=12, linespacing=1.6, color=ink)
+    for ax in (full, zoom):
+        ax.xaxis.set_major_locator(MaxNLocator(nbins=7, integer=True))
+        ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: number(v)))
+        ax.set_xlabel("Решённые задачи за месяц", labelpad=7, size=11, color=ink)
+    last = -1
+    for name in sorted(rates, key=rates.get):
+        rate = rates[name]
+        y = rate * load
+        label_y = max(y, last + zoom.get_ylim()[1] * 0.105)
+        zoom.annotate(f"{name}   {number(y, 4)}", xy=(load, y),
+                      xytext=(1.03 * load, label_y), ha="left", va="center",
+                      size=10, color=styles[list(rates).index(name) % len(styles)][0])
+        last = label_y
+    zoom.set_xticks([x for x in zoom.get_xticks() if 0 <= x < .96 * load] + [load])
     fig.legend(*full.get_legend_handles_labels(), loc="center left",
                bbox_to_anchor=(0.047, 0.886), ncol=4, frameon=False, labelcolor=ink,
                fontsize=11, columnspacing=1.5, handlelength=2.4, handletextpad=0.6)
@@ -71,12 +74,10 @@ def draw(path, rates, fixed, marginal, capacity, load):
         full.text(pos, 1.045, f"{name}  ·  {number(pos)}", color=muted, weight="bold",
                   ha="left" if pos < end else "right", size=11,
                   transform=full.get_xaxis_transform())
-    title = ("Расходы на API в увеличенном масштабе"
-             if max(rates.values()) * end < server_cost else "Сравнение API")
-    zoom.set_title(title, loc="left", size=13, color=ink, weight="bold", pad=10)
-    zoom.xaxis.set_major_locator(MaxNLocator(nbins=7, integer=True))
-    zoom.xaxis.set_major_formatter(FuncFormatter(lambda v, _: number(v)))
-    zoom.set_xlabel("Решённые задачи за месяц", labelpad=10, size=12, color=ink)
+    zoom.set_title(f"Расходы на API для пилота  ·  {number(load)} решений в месяц", loc="left",
+                   size=13, color=ink, weight="bold", pad=10)
+    zoom.set_title(f"Свой сервер  ·  {number(fixed + marginal * load, 2)} USD",
+                   loc="right", size=11, color=local, weight="bold", pad=10)
 
     crossings = []
     for name, rate in rates.items():

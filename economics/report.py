@@ -5,7 +5,7 @@ from math import floor
 from pathlib import Path
 
 from .metrics import FIELDS, LOAD, PLAN, ROOT, calculate, intersection
-from .pipeline import MODELS, OPEN
+from .pipeline import MODELS, OPEN, cases
 from .prices import PRICES, token_price
 from .run import read_log
 
@@ -14,6 +14,14 @@ def fmt(x, digits=0):
     if x is None:
         return "н/д"
     return f"{x:,.{digits}f}".replace(",", " ").replace(".", ",")
+
+
+REASONS = {
+    "schema": "Неверный набор полей JSON, в этой серии отсутствует sources.",
+    "invalid_json": "Синтаксическая ошибка JSON.",
+    "empty_or_language": "Пустое поле либо отсутствует русский текст в summary или next.",
+    "sources": "Набор ссылок не соответствует доступным записям.",
+}
 
 
 def ptable(rows, model, s):
@@ -26,14 +34,14 @@ def ptable(rows, model, s):
     calls = [c for r in rows for c in r["calls"]]
     providers = sorted({c["provider"] or "маршрут не раскрыт" for c in calls})
     models = sorted({c["returned_model"] or "нет ID" for c in calls})
-    lines.extend(["", f"Ответ API — {', '.join(models)}. Провайдер — {', '.join(providers)}. "
+    lines.extend(["", f"Ответ API — {', '.join(models)}. Маршруты — {', '.join(providers)}. "
                   f"Вызовов {len(calls)}, повторов {len(calls) - len(rows)}. "
                   f"Решено {s['done']} из {s['n']}. Пропусков стоимости {s['gaps']}.", ""])
     failed = [r for r in rows if not r["solved"]]
     if failed:
         lines.extend(["| Запрос | Причина отказа в зачёте |", "|---|---|"])
         for r in failed:
-            lines.append(f"| {r['case']} | {r.get('objection', r['status'])} |")
+            lines.append(f"| {r['case']} | {r.get('objection', REASONS.get(r['status'], r['status']))} |")
         lines.append("")
     else:
         lines.extend(["Неудачных запусков нет.", ""])
@@ -41,23 +49,32 @@ def ptable(rows, model, s):
 
 
 def example(rows):
-    for r in rows:
+    for r in sorted(rows, key=lambda x: -x["calls"][0]["cached"]):
         call = r["calls"][0]
         if r["call_count"] != 1 or r["usd"] is None:
             continue
         model, tin, tout, cached = r["model"], r["input"], r["output"], call["cached"]
-        predicted = token_price(model, tin, tout, cached)
+        predicted = token_price(model, tin, tout, cached, call["provider"])
         if predicted is None:
             continue
-        pin, pout, read = PRICES[model]
+        pin, pout, read = PRICES[model, call.get("provider") or "Amazon Bedrock"]
         if Decimal(r["usd"]) != predicted:
             continue
-        return (f"{r['case']} · {MODELS[model]} · {fmt(r['seconds'], 3)} с. "
-                f"Один вызов, {tin} токенов на входе, из них {cached} из кэша, {tout} на выходе. "
+        pin, pout, read = [str(n or "0").replace(".", ",") for n in (pin, pout, read)]
+        return (f"{r['case']} · {MODELS[model]} · {call.get('provider') or 'шлюз'} · {fmt(r['seconds'], 3)} с. "
+                f"Один вызов. Вход — {tin}, в том числе из кэша — {cached}. Выход — {tout}. "
                 f"Итого {r['total']} токенов. Стоимость в USD равна "
-                f"(({tin} − {cached}) × {pin} + {cached} × {read or '0'} + {tout} × {pout}) / 1 000 000 "
+                f"(({tin} − {cached}) × {pin} + {cached} × {read} + {tout} × {pout}) / 1 000 000 "
                 f"= **{fmt(predicted, 10)}**. Платных инструментов нет.")
     return "Нет одиночного вызова с полностью сопоставимым тарифом."
+
+
+def usage_group(calls):
+    values = [str(len(calls))]
+    for key in ("input", "cached", "output", "billed_usd"):
+        items = [c[key] for c in calls]
+        values.append("н/д" if None in items else fmt(sum(map(Decimal, items)), 9 if key == "billed_usd" else 0))
+    return " | ".join(values)
 
 
 def api_table(rows, stats):
@@ -76,11 +93,20 @@ def api_table(rows, stats):
     bills = sum(c["billed_usd"] is not None for c in calls)
     cache_counts = sum(c["cache_reported"] for c in calls)
     hits = sum(c["cached"] for c in calls)
-    lines += ["", f"Из {len(calls)} вызовов для {bills} доступна сумма от провайдера. "
-              f"Для остальных использованы [публичные ставки](sources.md#api) при наличии счётчиков. "
-              f"В {cache_counts} ответах есть счётчик чтения кэша, всего учтено {hits} кэшированных токенов. "
+    lines += ["", f"Всего вызовов — {len(calls)}. Сумма от провайдера есть для {bills}, "
+              f"счётчик кэша — для {cache_counts}. Из кэша прочитано {fmt(hits)} токенов. "
               "При нуле решений или неизвестной полной сумме цена решения и бюджет не определены.",
-              "", "### Пример из журнала", "", example(rows), ""]
+              "", "### Разбивка по провайдерам", "",
+              "Считаем каждый вызов один раз, включая отклонённые ответы. Сверяем списания с "
+              "[тарифами](sources.md#api) для конкретной пары модели и провайдера.", "",
+              "| Модель | Провайдер | Вызовы | Вход | Из них кэш | Выход | Списание, USD |",
+              "|---|---|---:|---:|---:|---:|---:|"]
+    for m in MODELS:
+        subset = [c for r in rows if r["model"] == m for c in r["calls"]]
+        for provider in dict.fromkeys(c["provider"] for c in subset):
+            group = [c for c in subset if c["provider"] == provider]
+            lines.append(f"| {MODELS[m]} | {provider or 'не раскрыт'} | {usage_group(group)} |")
+    lines += [f"| **Всего** | | {usage_group(calls)} |", "", "### Пример из журнала", "", example(rows), ""]
     return lines
 
 
@@ -149,12 +175,16 @@ def render(rows, stats, hw):
     for m, s in stats.items():
         lines.extend(ptable([r for r in rows if r["model"] == m], m, s))
     lines += api_table(rows, stats) + server_table(hw, stats)
-    lines += ["## Исходы по запросам", "",
-              "ok — зачёт, прочие значения — отказ. Подробности и текст каждого ответа есть в журнале.", "",
-              "| Запрос | " + " | ".join(MODELS.values()) + " |", "|---|---|---|---|"]
-    for case in dict.fromkeys(r["case"] for r in rows):
-        result = {r["model"]: r["status"] for r in rows if r["case"] == case}
-        lines.append(f"| {case} | " + " | ".join(result[m] for m in MODELS) + " |")
+    lines += ["## Тестовые входы и исходы", "",
+              "Взяты все [запросы второго чекпоинта](../context/gold.jsonl). Дата для всех — 16 декабря 2026 года. Время в UTC, если не указан другой пояс. Узел «—» означает, что фильтр не задан. Код ok означает зачёт, review — отказ после содержательной проверки. Остальные причины относятся к проверке формата.", "",
+              "| ID | Тип, узел, объект, время | Вопрос | " + " | ".join(MODELS.values()) + " |",
+              "|---|---|---|---|---|---|"]
+    for case in cases():
+        q = case["query"]
+        query = f"{q['kind']} · {q.get('node', '—')} · {q['target']} · {q['at'].split('T')[1]}"
+        result = {r["model"]: r["status"] for r in rows if r["case"] == case["id"]}
+        lines.append(f"| {case['id']} | {query} | {case['question']} | "
+                     + " | ".join(result[m] for m in MODELS) + " |")
     return "\n".join(lines) + "\n"
 
 
