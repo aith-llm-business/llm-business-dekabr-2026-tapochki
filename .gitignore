@@ -20,3 +20,7 @@ node_modules/
 .DS_Store
 .idea/
 .vscode/
+
+# Локальные перезапуски чекпоинта 3
+/local-run/
+/recomputed/

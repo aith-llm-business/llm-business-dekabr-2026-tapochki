@@ -1,0 +1,17 @@
+{
+  "monthly_tasks": {"server_checks": 100, "container_checks": 60, "diagnoses": 10},
+  "days": 30,
+  "api_fixed_usd": 0,
+  "purchase_usd": 1999,
+  "months": 36,
+  "placement_month_usd": 10,
+  "support_month_usd": 20,
+  "electricity_usd_per_kwh": 0.1337,
+  "idle_w": 6,
+  "busy_w": 145,
+  "input_per_s": 1222.17,
+  "output_per_s": 88.30,
+  "overhead_per_call_s": 0.15,
+  "availability": 0.95,
+  "peak_factor": 2
+}
